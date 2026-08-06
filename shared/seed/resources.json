@@ -1,0 +1,12 @@
+{
+  "_comment": "Yard resources (for future Preparation Engine). Placeholder seed.",
+  "resources": [
+    { "type": "TRACK", "name": "Track A1", "availability": "AVAILABLE" },
+    { "type": "TRACK", "name": "Track A2", "availability": "OCCUPIED" },
+    { "type": "TRACK", "name": "Track B1", "availability": "AVAILABLE" },
+    { "type": "TIPPLER", "name": "Tippler T-1", "availability": "AVAILABLE" },
+    { "type": "TIPPLER", "name": "Tippler T-2", "availability": "MAINTENANCE" },
+    { "type": "CREW", "name": "Crew Alpha", "availability": "AVAILABLE" },
+    { "type": "CREW", "name": "Crew Bravo", "availability": "AVAILABLE" }
+  ]
+}

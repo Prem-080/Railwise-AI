@@ -1,0 +1,70 @@
+{
+  "_comment": "Simulated FOIS/GPS feed for the Arrival Monitoring module. ETAs are ISO-8601 with +05:30 (IST).",
+  "rakes": [
+    {
+      "rake_number": "RW-8821",
+      "cargo_type": "COAL",
+      "origin": "Bokaro Jn",
+      "destination": "NTPC Yard",
+      "eta": "2026-08-07T14:30:00+05:30",
+      "current_location": "Gomoh Jn",
+      "status": "ON_SCHEDULE",
+      "delay_minutes": 0,
+      "distance_km": 240,
+      "avg_speed_kmph": 45,
+      "feed_interval_min": 30
+    },
+    {
+      "rake_number": "RW-7714",
+      "cargo_type": "COAL",
+      "origin": "Korba",
+      "destination": "NTPC Yard",
+      "eta": "2026-08-07T16:45:00+05:30",
+      "current_location": "Bilaspur",
+      "status": "DELAYED",
+      "delay_minutes": 55,
+      "distance_km": 260,
+      "avg_speed_kmph": 38,
+      "feed_interval_min": 40
+    },
+    {
+      "rake_number": "RW-6402",
+      "cargo_type": "LIMESTONE",
+      "origin": "Kesla",
+      "destination": "Cement Works",
+      "eta": "2026-08-07T18:20:00+05:30",
+      "current_location": "Pandurna",
+      "status": "ON_SCHEDULE",
+      "delay_minutes": 0,
+      "distance_km": 160,
+      "avg_speed_kmph": 42,
+      "feed_interval_min": 35
+    },
+    {
+      "rake_number": "RW-5530",
+      "cargo_type": "CEMENT",
+      "origin": "Chandrapur",
+      "destination": "Cement Works",
+      "eta": "2026-08-07T13:10:00+05:30",
+      "current_location": "Wardha",
+      "status": "DELAYED",
+      "delay_minutes": 95,
+      "distance_km": 210,
+      "avg_speed_kmph": 33,
+      "feed_interval_min": 25
+    },
+    {
+      "rake_number": "RW-4198",
+      "cargo_type": "STEEL",
+      "origin": "Bhilai",
+      "destination": "Steel Terminal",
+      "eta": "2026-08-07T21:00:00+05:30",
+      "current_location": "Raipur",
+      "status": "INCOMING",
+      "delay_minutes": 0,
+      "distance_km": 180,
+      "avg_speed_kmph": 50,
+      "feed_interval_min": 50
+    }
+  ]
+}
