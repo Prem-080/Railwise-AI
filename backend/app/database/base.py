@@ -1,4 +1,5 @@
 """SQLAlchemy declarative base + shared mixins."""
+
 from datetime import datetime, timezone
 from uuid import uuid4
 

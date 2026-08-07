@@ -1,4 +1,5 @@
 """Loader for shared/seed JSON files (single source of truth)."""
+
 import json
 from pathlib import Path
 

@@ -1,0 +1,32 @@
+{
+  "_comment": "Destination plants/yards receiving rakes. plant_code referenced by rakes.json.",
+  "plants": [
+    {
+      "code": "NTPC-SIPAT",
+      "name": "NTPC Sipat Super Thermal Power Plant",
+      "location": "Sipat, Bilaspur, Chhattisgarh",
+      "cargo_type": "COAL",
+      "siding_count": 4,
+      "capacity_wagons": 120,
+      "unload_rate_wph": 55.0
+    },
+    {
+      "code": "CEM-KESLA",
+      "name": "Kesla Cement Works",
+      "location": "Kesla, Betul, Madhya Pradesh",
+      "cargo_type": "LIMESTONE",
+      "siding_count": 2,
+      "capacity_wagons": 80,
+      "unload_rate_wph": 40.0
+    },
+    {
+      "code": "STEEL-BHILAI",
+      "name": "Bhilai Steel Plant Rail Yard",
+      "location": "Bhilai, Durg, Chhattisgarh",
+      "cargo_type": "STEEL",
+      "siding_count": 3,
+      "capacity_wagons": 100,
+      "unload_rate_wph": 48.0
+    }
+  ]
+}

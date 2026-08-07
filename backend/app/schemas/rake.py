@@ -1,7 +1,10 @@
 """Rake + ETA event DTOs (Arrival Monitoring)."""
+
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
+
+from app.schemas.plant import PlantOut, WagonOut
 
 
 class RakeOut(BaseModel):
@@ -9,6 +12,7 @@ class RakeOut(BaseModel):
 
     id: str
     rake_number: str
+    rake_type: str
     cargo_type: str
     origin: str
     destination: str
@@ -18,6 +22,18 @@ class RakeOut(BaseModel):
     status: str
     avg_speed_kmph: float
     distance_km: float
+    progress_percent: float
+    last_track_at: datetime | None
+    plant: PlantOut | None
+    wagons: list[WagonOut] = []
+
+    @property
+    def wagon_count(self) -> int:
+        return len(self.wagons)
+
+    @property
+    def total_tonnage(self) -> float:
+        return round(sum(w.tonnage for w in self.wagons), 1)
 
     # TODO(module 2): readiness percent added by the Preparation Engine
     # readiness: float | None = None

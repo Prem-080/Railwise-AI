@@ -20,7 +20,7 @@ export function KpiCard({
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
         {icon}
       </div>
-      <p className={cn("mt-2 text-3xl font-bold tabular-nums", accent)}>{value}</p>
+      <p className={cn("mt-2 truncate text-3xl font-bold tabular-nums", accent)}>{value}</p>
       {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
     </div>
   );

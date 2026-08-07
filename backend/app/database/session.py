@@ -11,7 +11,13 @@ from app.core.config import get_settings
 _settings = get_settings()
 
 # SQLite needs check_same_thread=False for FastAPI threadpool endpoints.
-_connect_args = {"check_same_thread": False} if _settings.database_url.startswith("sqlite") else {}
+# Postgres gets a hard connect timeout so a suspended/offline Neon compute fails
+# fast with a clear error instead of hanging every request.
+_connect_args = (
+    {"check_same_thread": False}
+    if _settings.database_url.startswith("sqlite")
+    else {"connect_timeout": 5}
+)
 
 
 def normalize_postgres_dsn(url: str) -> str:

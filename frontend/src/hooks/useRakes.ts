@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { rakesApi } from "@/services/api/rakes";
 
-export function useRakes(status?: string) {
+export function useRakes(params?: { status?: string; plant?: string }) {
   return useQuery({
-    queryKey: ["rakes", status],
-    queryFn: () => rakesApi.list(status),
+    queryKey: ["rakes", params?.status ?? null, params?.plant ?? null],
+    queryFn: () => rakesApi.list(params),
   });
 }
 

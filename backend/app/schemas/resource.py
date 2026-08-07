@@ -1,4 +1,5 @@
 """Resource DTO (used by placeholder /resources route)."""
+
 from pydantic import BaseModel, ConfigDict
 
 

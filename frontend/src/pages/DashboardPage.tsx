@@ -1,12 +1,19 @@
-import { Clock, Gauge, TriangleAlert, Truck } from "lucide-react";
+import { useState } from "react";
+import { Clock, Gauge, TriangleAlert, Truck, FastForward } from "lucide-react";
 import { ArrivalTable } from "@/components/arrival/ArrivalTable";
 import { KpiCard } from "@/components/dashboard/KpiCard";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { delayLabel } from "@/lib/utils";
+import { delayLabel, delayLabelCompact, fmtNumber, fmtTonnageKpi } from "@/lib/utils";
 import { useDashboard } from "@/hooks/useDashboard";
+import { useAdvanceFleet } from "@/hooks/useAdvanceFleet";
+import type { PlantKpi } from "@/types";
 
 export function DashboardPage() {
   const { data, isLoading, isError } = useDashboard();
+  const advance = useAdvanceFleet();
+  const [plantCode, setPlantCode] = useState<string>("ALL");
 
   if (isLoading) {
     return <p className="text-muted-foreground">Loading live yard feed…</p>;
@@ -21,28 +28,19 @@ export function DashboardPage() {
     );
   }
 
-  const { kpis, incoming_rakes, eta_timeline } = data;
+  const { kpis, plants, incoming_rakes, eta_timeline } = data;
+  const filtered =
+    plantCode === "ALL" ? incoming_rakes : incoming_rakes.filter((r) => r.plant?.code === plantCode);
 
   return (
     <div className="space-y-6">
       {/* Top KPI cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <KpiCard
-          label="Active Rakes"
-          value={String(kpis.active_rakes)}
-          icon={<Truck className="h-4 w-4 text-primary" />}
-        />
-        <KpiCard
-          label="Average ETA Drift"
-          value={delayLabel(kpis.avg_eta_delta_min)}
-          icon={<Clock className="h-4 w-4 text-primary" />}
-        />
-        <KpiCard
-          label="Yard Readiness"
-          value={`${Math.round(kpis.yard_readiness)}%`}
-          icon={<Gauge className="h-4 w-4 text-primary" />}
-          sub="TODO(module 2): live readiness from Preparation Engine"
-        />
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-6">
+        <KpiCard label="Active Rakes" value={String(kpis.active_rakes)} icon={<Truck className="h-4 w-4 text-primary" />} />
+        <KpiCard label="Wagons in Transit" value={fmtNumber(kpis.wagons_in_transit)} icon={<Truck className="h-4 w-4 text-primary" />} sub="freight wagons on the move" />
+        <KpiCard label="Tonnes En Route" value={fmtTonnageKpi(kpis.tonnage_in_transit)} icon={<Gauge className="h-4 w-4 text-primary" />} />
+        <KpiCard label="Avg ETA Drift" value={delayLabelCompact(kpis.avg_eta_delta_min)} icon={<Clock className="h-4 w-4 text-primary" />} />
+        <KpiCard label="Yard Readiness" value={`${Math.round(kpis.yard_readiness)}%`} icon={<Gauge className="h-4 w-4 text-primary" />} sub="TODO(module 2): from Prep Engine" />
         <KpiCard
           label="Delayed Rakes"
           value={String(kpis.delayed_rakes)}
@@ -51,16 +49,55 @@ export function DashboardPage() {
         />
       </div>
 
+      {/* Plant overview */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {plants.map((p) => (
+          <PlantCard
+            key={p.code}
+            plant={p}
+            selected={plantCode === p.code}
+            onClick={() => setPlantCode(plantCode === p.code ? "ALL" : p.code)}
+          />
+        ))}
+      </div>
+
+      {/* Feed controls */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-sm font-semibold">Incoming Rakes{plantCode !== "ALL" && ` — ${plantCode}`}</h2>
+          <p className="text-xs text-muted-foreground">
+            {filtered.length} rake(s) · live simulated FOIS feed · click a rake's rocket to send one GPS packet
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">Advance fleet clock:</span>
+          {[15, 30, 60].map((m) => (
+            <Button
+              key={m}
+              size="sm"
+              variant="outline"
+              disabled={advance.isPending}
+              onClick={() => advance.mutate(m)}
+            >
+              <FastForward className="h-3.5 w-3.5" />
+              {m} min
+            </Button>
+          ))}
+          {advance.isPending && <span className="text-xs text-muted-foreground">moving…</span>}
+        </div>
+      </div>
+
       {/* Working component: Arrival Monitoring table */}
       <Card>
-        <CardHeader>
-          <CardTitle>Incoming Rakes</CardTitle>
+        <CardHeader className="pb-3">
+          <CardTitle>Live Tracking Board</CardTitle>
           <CardDescription>
-            Live simulated FOIS feed · use the rocket to advance one GPS packet per rake
+            Every rake is simulated along its route — speed, section, ETA drift and arrivals are
+            computed from the tracking feed
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ArrivalTable data={incoming_rakes} />
+          <ArrivalTable data={filtered} />
         </CardContent>
       </Card>
 
@@ -98,5 +135,54 @@ export function DashboardPage() {
         TODO(module 4): Recommendation card
       </p>
     </div>
+  );
+}
+
+function PlantCard({
+  plant,
+  selected,
+  onClick,
+}: {
+  plant: PlantKpi;
+  selected: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`rounded-xl border p-4 text-left transition-colors ${
+        selected ? "border-primary bg-primary/10" : "border-border bg-card hover:border-primary/50"
+      }`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <div>
+          <p className="text-sm font-semibold">{plant.name}</p>
+          <p className="text-[11px] text-muted-foreground">{plant.cargo_type}</p>
+        </div>
+        <Badge variant={plant.delayed_rakes > 0 ? "warning" : "secondary"}>
+          {plant.rakes_inbound} rakes
+        </Badge>
+      </div>
+      <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+        <div>
+          <p className="text-lg font-bold tabular-nums">{fmtNumber(plant.wagons_inbound)}</p>
+          <p className="text-[10px] text-muted-foreground">wagons</p>
+        </div>
+        <div>
+          <p className="text-lg font-bold tabular-nums">{fmtTonnageKpi(plant.tonnage_inbound)}</p>
+          <p className="text-[10px] text-muted-foreground">tonnes</p>
+        </div>
+        <div>
+          <p className="text-lg font-bold tabular-nums text-amber-400">{plant.delayed_rakes}</p>
+          <p className="text-[10px] text-muted-foreground">delayed</p>
+        </div>
+      </div>
+      {plant.earliest_eta && (
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          Earliest ETA: {new Date(plant.earliest_eta).toLocaleTimeString("en-IN")}
+        </p>
+      )}
+    </button>
   );
 }

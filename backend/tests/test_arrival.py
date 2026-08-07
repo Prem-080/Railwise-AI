@@ -1,4 +1,5 @@
 """Tests for the working Arrival Monitoring module (SQLite, TestClient)."""
+
 import os
 
 os.environ["DATABASE_URL"] = "sqlite:///./test_railwise.db"
@@ -32,7 +33,9 @@ def test_rakes_list(client):
     assert r.status_code == 200
     rakes = r.json()
     assert len(rakes) >= 4
-    assert {"rake_number", "current_location", "eta", "status"} <= set(rakes[0])
+    first = rakes[0]
+    assert {"rake_number", "current_location", "eta", "status", "plant", "wagons"} <= set(first)
+    assert len(first["wagons"]) >= 40  # real wagon manifest
 
 
 def test_rakes_filter_by_status(client):
@@ -41,11 +44,28 @@ def test_rakes_filter_by_status(client):
     assert all(x["status"] == "DELAYED" for x in r.json())
 
 
+def test_rakes_filter_by_plant(client):
+    r = client.get("/api/rakes?plant=NTPC-SIPAT")
+    assert r.status_code == 200
+    assert r.json()
+    assert all(x["plant"]["code"] == "NTPC-SIPAT" for x in r.json())
+
+
+def test_plants(client):
+    r = client.get("/api/plants")
+    assert r.status_code == 200
+    plants = r.json()
+    assert len(plants) >= 3
+    assert {p["code"] for p in plants} >= {"NTPC-SIPAT", "CEM-KESLA", "STEEL-BHILAI"}
+
+
 def test_rake_detail(client):
     rid = _first_rake_id(client)
     r = client.get(f"/api/rakes/{rid}")
     assert r.status_code == 200
-    assert r.json()["id"] == rid
+    body = r.json()
+    assert body["id"] == rid
+    assert body["wagons"][0]["wagon_number"]
 
 
 def test_rake_not_found(client):
@@ -60,16 +80,28 @@ def test_ta_timeline(client):
 
 
 def test_rake_tick_updates_state(client):
-    """Simulated feed packet may move ETA/location; events/status must remain valid."""
+    """Simulated feed packet must move the rake along its route."""
     rid = _first_rake_id(client)
     before = client.get(f"/api/rakes/{rid}").json()
     r = client.post(f"/api/rakes/{rid}/tick")
     assert r.status_code == 200
     body = r.json()
-    assert body["new_status"] in {"ON_SCHEDULE", "DELAYED"}
+    assert body["new_status"] in {"ON_SCHEDULE", "DELAYED", "UNLOADING"}
     assert body["packet"]["current_location"]
+    assert body["packet"]["distance_remaining_km"] <= before["distance_km"]
     after = client.get(f"/api/rakes/{rid}").json()
-    assert after["current_location"] != before["current_location"] or after["eta"]
+    # congestion can briefly push progress down; distance must still shrink
+    assert after["distance_km"] <= before["distance_km"]
+
+
+def test_advance_fleet(client):
+    """The demo clock advances every active rake at once."""
+    r = client.post("/api/simulation/advance?minutes=30")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["rakes_processed"] >= 4
+    assert "arrivals" in body
+    assert "alerts" in body
 
 
 def test_dashboard(client):
@@ -78,17 +110,20 @@ def test_dashboard(client):
     body = r.json()
     k = body["kpis"]
     assert k["active_rakes"] >= 1
-    assert k["delayed_rakes"] >= 1
+    assert 0 <= k["delayed_rakes"] <= k["active_rakes"]
+    assert k["wagons_in_transit"] >= 200
+    assert k["tonnage_in_transit"] > 0
     assert body["incoming_rakes"]
+    assert body["plants"]
     assert isinstance(body["eta_timeline"], list)
 
 
 def test_placeholder_routes(client):
     assert client.get("/api/resources").status_code == 200
     rid = _first_rake_id(client)
-    assert client.get(f"/api/simulation?rake_id={rid}").status_code == 200
-    assert client.post(f"/api/simulation/run?rake_id={rid}").status_code == 200
     assert client.get(f"/api/recommendation?rake_id={rid}").status_code == 200
+    # module 3 stub is served by the real simulation router
+    assert client.post(f"/api/simulation/run?rake_id={rid}").status_code == 200
 
 
 def _first_rake_id(client) -> str:

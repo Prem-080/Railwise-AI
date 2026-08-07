@@ -1,4 +1,5 @@
 """Minimal structured logging (stdlib only)."""
+
 import logging
 import sys
 

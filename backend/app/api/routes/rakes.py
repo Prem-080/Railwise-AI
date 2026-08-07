@@ -1,4 +1,5 @@
 """Rake endpoints — Arrival Monitoring (FULLY WORKING)."""
+
 from fastapi import APIRouter, Query
 
 from app.api.deps import DbDep, get_rake_or_404
@@ -11,17 +12,23 @@ router = APIRouter(prefix="/rakes", tags=["rakes"])
 
 
 @router.get("", response_model=list[RakeOut])
-def get_rakes(db: DbDep, status: str | None = Query(None)):
-    """List incoming rakes (optionally filtered by status)."""
+def get_rakes(
+    db: DbDep,
+    status: str | None = Query(None),
+    plant: str | None = Query(None),
+):
+    """List rakes (optionally filtered by status and/or plant code)."""
     query = db.query(Rake)
     if status:
         query = query.filter(Rake.status == status.upper())
+    if plant:
+        query = query.filter(Rake.plant.has(code=plant))
     return query.order_by(Rake.eta).all()
 
 
 @router.get("/{rake_id}", response_model=RakeOut)
 def get_rake(rake_id: str, db: DbDep):
-    """Detail of a single rake."""
+    """Detail of a single rake (includes full wagon manifest)."""
     return get_rake_or_404(db, rake_id)
 
 
