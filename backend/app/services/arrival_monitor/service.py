@@ -70,6 +70,9 @@ def upsert_rake(db: Session, data: dict) -> Rake:
         rake.eta = schedule + timedelta(minutes=int(data.get("delay_minutes", 0)))
         if rake.baseline_eta is None:
             rake.baseline_eta = schedule
+    route = data.get("route_points") or data.get("route")
+    if route is not None:
+        rake.route_points = [{"station": p["station"], "km": float(p["km"])} for p in route]
     if plant is not None:
         rake.plant = plant
         rake.destination = rake.destination or plant.name

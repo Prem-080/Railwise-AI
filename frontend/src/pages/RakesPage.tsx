@@ -1,4 +1,4 @@
-import { ArrivalTable } from "@/components/arrival/ArrivalTable";
+import { RakeJourneyBoard } from "@/components/arrival/RakeJourneyCard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useRakes } from "@/hooks/useRakes";
 
@@ -22,7 +22,7 @@ export function RakesPage() {
         <CardTitle>All Incoming Rakes</CardTitle>
       </CardHeader>
       <CardContent>
-        <ArrivalTable data={data} />
+        <RakeJourneyBoard data={data} />
       </CardContent>
     </Card>
   );

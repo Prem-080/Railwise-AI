@@ -24,6 +24,7 @@ class RakeOut(BaseModel):
     distance_km: float
     progress_percent: float
     last_track_at: datetime | None
+    route_points: list[dict] | None = None
     plant: PlantOut | None
     wagons: list[WagonOut] = []
 

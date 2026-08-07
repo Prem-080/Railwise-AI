@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Clock, Gauge, TriangleAlert, Truck, FastForward } from "lucide-react";
-import { ArrivalTable } from "@/components/arrival/ArrivalTable";
+import { RakeJourneyBoard } from "@/components/arrival/RakeJourneyCard";
 import { KpiCard } from "@/components/dashboard/KpiCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -97,7 +97,7 @@ export function DashboardPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <ArrivalTable data={filtered} />
+          <RakeJourneyBoard data={filtered} />
         </CardContent>
       </Card>
 

@@ -42,6 +42,7 @@ export interface Rake {
   distance_km: number;
   progress_percent: number;
   last_track_at: string | null;
+  route_points: { station: string; km: number }[] | null;
   plant: Plant | null;
   wagons: Wagon[];
 }
